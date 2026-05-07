@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Na Leśnym — Zapiekanki & Street Food · Bydgoszcz</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #faf9f6; --white: #ffffff; --text: #1a1a18;
+      --muted: #888880; --accent: #e8541a; --accent-light: #fff0eb;
+      --border: #e8e6e0; --card: #ffffff;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 5%;
+      background: rgba(250,249,246,0.93); backdrop-filter: blur(12px);
+      border-bottom: 1px solid transparent; transition: border-color 0.3s;
+    }
+    nav.scrolled { border-color: var(--border); }
+    .logo { font-family: 'DM Serif Display', serif; font-size: 1.4rem; color: var(--text); text-decoration: none; }
+    .logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; align-items: center; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.88rem; font-weight: 500; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta { background: var(--accent) !important; color: var(--white) !important; padding: 0.5rem 1.2rem; border-radius: 100px; font-weight: 700 !important; }
+    .burger { display: none; cursor: pointer; flex-direction: column; gap: 5px; background: none; border: none; }
+    .burger span { display: block; width: 22px; height: 2px; background: var(--text); border-radius: 2px; }
+
+    #hero { min-height: 100vh; display: flex; align-items: center; padding: 8rem 5% 5rem; position: relative; overflow: hidden; }
+    .hero-bg-shape { position: absolute; top: -10%; right: -5%; width: 55vw; height: 55vw; max-width: 700px; max-height: 700px; background: var(--accent-light); border-radius: 50%; z-index: 0; }
+    .hero-content { position: relative; z-index: 2; max-width: 620px; }
+    .hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--accent-light); color: var(--accent); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.4rem 1rem; border-radius: 100px; margin-bottom: 1.5rem; opacity: 0; animation: fadeUp 0.7s 0.2s forwards; }
+    .hero-title { font-family: 'DM Serif Display', serif; font-size: clamp(2.8rem, 6vw, 5rem); line-height: 1.1; margin-bottom: 1.4rem; opacity: 0; animation: fadeUp 0.7s 0.35s forwards; }
+    .hero-title em { color: var(--accent); font-style: italic; }
+    .hero-desc { font-size: 1.05rem; line-height: 1.8; color: var(--muted); font-weight: 300; max-width: 460px; margin-bottom: 2.5rem; opacity: 0; animation: fadeUp 0.7s 0.5s forwards; }
+    .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; opacity: 0; animation: fadeUp 0.7s 0.65s forwards; }
+    .btn-fill { background: var(--accent); color: var(--white); padding: 0.85rem 2rem; border-radius: 100px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 700; text-decoration: none; border: none; cursor: pointer; transition: opacity 0.2s, transform 0.2s; }
+    .btn-fill:hover { opacity: 0.88; transform: translateY(-2px); }
+    .btn-ghost { background: transparent; color: var(--text); padding: 0.85rem 2rem; border-radius: 100px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 500; text-decoration: none; border: 1.5px solid var(--border); transition: border-color 0.2s; }
+    .btn-ghost:hover { border-color: var(--text); }
+    .hero-stats { display: flex; gap: 2.5rem; margin-top: 3.5rem; opacity: 0; animation: fadeUp 0.7s 0.8s forwards; }
+    .hero-stat-num { font-family: 'DM Serif Display', serif; font-size: 1.9rem; color: var(--text); display: block; line-height: 1; }
+    .hero-stat-label { font-size: 0.78rem; color: var(--muted); font-weight: 500; margin-top: 0.3rem; display: block; }
+
+    section { padding: 6rem 5%; }
+    .section-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 0.8rem; }
+    .section-title { font-family: 'DM Serif Display', serif; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.15; color: var(--text); margin-bottom: 1rem; }
+    .section-sub { font-size: 1rem; color: var(--muted); line-height: 1.75; font-weight: 300; max-width: 500px; }
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.65s ease, transform 0.65s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    #menu { background: var(--white); }
+    .menu-header { margin-bottom: 2.5rem; }
+    .menu-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 2.5rem; }
+    .tab-btn { padding: 0.5rem 1.2rem; border-radius: 100px; border: 1.5px solid var(--border); background: transparent; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 500; color: var(--muted); transition: all 0.2s; }
+    .tab-btn.active, .tab-btn:hover { background: var(--accent); color: var(--white); border-color: var(--accent); }
+    .menu-category { display: none; }
+    .menu-category.active { display: block; }
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+    .menu-item { padding: 1.4rem 1.6rem; background: var(--white); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); transition: background 0.2s; display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+    .menu-item:hover { background: var(--bg); }
+    .menu-item-name { font-size: 0.95rem; font-weight: 500; color: var(--text); line-height: 1.4; }
+    .menu-item-desc { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; line-height: 1.5; }
+    .menu-item-price { font-family: 'DM Serif Display', serif; font-size: 1.1rem; color: var(--accent); white-space: nowrap; flex-shrink: 0; }
+    .menu-note { margin-top: 1.5rem; font-size: 0.82rem; color: var(--muted); text-align: center; }
+
+    #info { background: var(--bg); }
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+    .info-card { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; }
+    .info-icon { width: 44px; height: 44px; background: var(--accent-light); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.2rem; }
+    .info-icon svg { width: 20px; height: 20px; stroke: var(--accent); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .info-card h3 { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.6rem; }
+    .info-card p { font-size: 1rem; color: var(--text); line-height: 1.6; }
+    .info-card a { color: var(--accent); text-decoration: none; }
+    .open-badge { display: inline-flex; align-items: center; gap: 0.4rem; background: #edf7ef; color: #2d7a3a; font-size: 0.78rem; font-weight: 700; padding: 0.25rem 0.7rem; border-radius: 100px; margin-top: 0.5rem; }
+
+    #opinie { background: var(--white); }
+    .rating-big { display: flex; align-items: baseline; gap: 0.5rem; margin-top: 2rem; margin-bottom: 0; }
+    .rating-num { font-family: 'DM Serif Display', serif; font-size: 4rem; color: var(--text); line-height: 1; }
+    .rating-stars { color: #f5a623; font-size: 1.2rem; }
+    .rating-count { font-size: 0.85rem; color: var(--muted); margin-top: 0.2rem; }
+    .reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+    .review-card { background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 1.8rem; }
+    .review-stars { color: #f5a623; font-size: 0.9rem; margin-bottom: 1rem; letter-spacing: 2px; }
+    .review-text { font-size: 0.93rem; line-height: 1.7; color: var(--text); margin-bottom: 1.2rem; font-style: italic; }
+    .review-author { font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+
+    #kontakt { background: var(--accent); overflow: hidden; position: relative; }
+    #kontakt::before { content: 'Na Leśnym'; position: absolute; bottom: -2rem; right: -2rem; font-family: 'DM Serif Display', serif; font-size: 10rem; color: rgba(255,255,255,0.07); white-space: nowrap; pointer-events: none; }
+    .kontakt-inner { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+    .kontakt-left .section-label { color: rgba(255,255,255,0.6); }
+    .kontakt-left .section-title { color: var(--white); }
+    .kontakt-left .section-sub { color: rgba(255,255,255,0.7); max-width: 400px; }
+    .kontakt-btn { display: inline-block; margin-top: 2rem; background: var(--white); color: var(--accent); padding: 0.9rem 2.2rem; border-radius: 100px; font-size: 0.9rem; font-weight: 700; text-decoration: none; transition: transform 0.2s; }
+    .kontakt-btn:hover { transform: translateY(-2px); }
+    .kontakt-item { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.5rem; }
+    .kontakt-item-icon { width: 40px; height: 40px; flex-shrink: 0; background: rgba(255,255,255,0.15); border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+    .kontakt-item-icon svg { width: 18px; height: 18px; stroke: var(--white); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .kontakt-item-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.55); margin-bottom: 0.2rem; }
+    .kontakt-item-val { font-size: 0.95rem; color: var(--white); }
+    .kontakt-item-val a { color: var(--white); text-decoration: none; }
+
+    footer { background: var(--text); color: rgba(255,255,255,0.45); padding: 2rem 5%; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+    footer .logo { color: rgba(255,255,255,0.8); font-size: 1.1rem; }
+    footer p { font-size: 0.82rem; }
+    footer a { color: rgba(255,255,255,0.45); text-decoration: none; transition: color 0.2s; }
+    footer a:hover { color: var(--white); }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 860px) { .kontakt-inner { grid-template-columns: 1fr; gap: 2.5rem; } }
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      .burger { display: flex; }
+      nav.menu-open .nav-links { display: flex; flex-direction: column; position: fixed; top: 65px; left: 0; right: 0; bottom: 0; background: var(--bg); padding: 2rem 5%; gap: 1.5rem; align-items: flex-start; border-top: 1px solid var(--border); }
+      .hero-stats { gap: 1.5rem; flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+
+<nav id="mainNav">
+  <a href="#" class="logo">Na Leśnym<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#info">Godziny</a></li>
+    <li><a href="#opinie">Opinie</a></li>
+    <li><a href="#kontakt" class="nav-cta">Dojazd</a></li>
+  </ul>
+  <button class="burger" id="burger" onclick="toggleMenu()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<section id="hero">
+  <div class="hero-bg-shape"></div>
+  <div class="hero-content">
+    <span class="hero-badge">Bydgoszcz · Czerkaska 11a</span>
+    <h1 class="hero-title">Najlepsza<br/><em>zapiekanka</em><br/>w mieście</h1>
+    <p class="hero-desc">Kultowy bar z zapiekankami, kebabami i street foodem. Prosto, smacznie i bez zbędnych ceregieli — tak jak lubimy.</p>
+    <div class="hero-actions">
+      <a href="#menu" class="btn-fill">Zobacz menu</a>
+      <a href="#kontakt" class="btn-ghost">Jak dojechać</a>
+    </div>
+    <div class="hero-stats">
+      <div><span class="hero-stat-num">3,6★</span><span class="hero-stat-label">Ocena Google</span></div>
+      <div><span class="hero-stat-num">59</span><span class="hero-stat-label">Opinii</span></div>
+      <div><span class="hero-stat-num">od 13 zł</span><span class="hero-stat-label">Ceny od</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="menu">
+  <div class="menu-header reveal">
+    <span class="section-label">Co zjemy?</span>
+    <h2 class="section-title">Nasze menu</h2>
+    <p class="section-sub">Świeże składniki, domowe smaki. Wszystko przygotowywane na miejscu.</p>
+  </div>
+  <div class="menu-tabs reveal">
+    <button class="tab-btn active" onclick="showTab('zapiekanki',this)">Zapiekanki</button>
+    <button class="tab-btn" onclick="showTab('kebaby',this)">Kebaby</button>
+    <button class="tab-btn" onclick="showTab('burgers',this)">Burgery & Frytki</button>
+    <button class="tab-btn" onclick="showTab('zestawy',this)">Zestawy</button>
+    <button class="tab-btn" onclick="showTab('napoje',this)">Napoje</button>
+  </div>
+
+  <div class="menu-category active" id="tab-zapiekanki">
+    <div class="menu-grid">
+      <div class="menu-item"><div><div class="menu-item-name">Zapiekanka klasyczna</div><div class="menu-item-desc">Podstawowa, pyszna zapiekanka</div></div><div class="menu-item-price">13,00 zł</div></div>
+      <div class="menu-item"><div><div class="menu-item-name">Zapiekanka z mięsem</div><div class="menu-item-desc">Z dodatkiem soczystego mięsa</div></div><div class="menu-item-price">16,00 zł</div></div>
+      <div class="menu-item"><div><div class="menu-item-name">Zapiekanka z warzywami</div><div class="menu-item-desc">Świeże warzywa, lekka i sycąca</div></div><div class="menu-item-price">14,50 zł</div></div>
+      <div class="menu-item"><div><div class="menu-item-name">Zapiekanka ze szczypiorkiem</div><div class="menu-item-desc">Z aromatycznym szczypiorkiem</div></div><div class="menu-item-price">14,50 zł</div></div>
+      <div class="menu-item"><div><div class="menu-item-name">Hod Olog</div><div class="menu-item-desc">Specjalność zakładu</div></div><div class="menu-item-price">14,50 zł</div></div>
+    </div>
+  </div>
+
+  <div class="menu-category" id="tab-kebaby">
+    <div class="menu-grid">
+      <div class="menu-item"><div><div class="menu-item-name">Kebab Maxi</div><div class="menu-item-desc">Duża porcja, pełen zestaw dodatków</div></div><div class="menu-item-price">29,50 zł</div></div>
+      <div class="menu-item"><div><div class="menu-item-name">Kebab drobiowy / wołowy</div><div class="menu-item-desc">Do wyboru drób lub wołowina</div></div><div class="menu-item-price">22,00 zł</div></div>
+      <div class="menu-item"><div><div class="menu-item-name">Fryto Kebab</div><div class="menu-item-desc">Kebab z frytkami w środku</div></div><div class="menu-item-price">22,50 zł</div></div>
+      <div class="menu-item"><div><div class="menu-item-name">Fryto Rollo</div><div class="menu-item-desc">Rollo z frytkami i mięsem</div></div><div class="menu-item-price">22,50 zł</div></div>
+      <div class="menu-item"><div><div class="menu-item-name">Rollo</div><div class="menu-item-desc">Tortilla z mięsem i świeżymi warzywami</div></div><div class="menu-item-price">22,00 zł</div></div>
+    </div>
+  </div>
+
+  <div class="menu-category" id="tab-burgers">
+    <div class="menu-grid">
+      <div class="menu-item"><div><div class="menu-item-name">Hamburger</div><div class="menu-item-desc">Klasyczny burger z soczystym kotletem</div></div><div class="menu-item-price">16,00 zł</div></div>
+      <div class="menu-item"><div><div class="menu-item-name">Cheeseburger</div><div class="menu-item-desc">Burger z serem — klasyk klasyk</div></div><div class="menu-item-price">17,00 zł</div></div>
+      <div class="menu-item"><div><div class="menu-item-name">Nuggetsy + frytki + sołek</div><div class="menu-item-desc">Chrupiące nuggetsy z frytkami i sosem</div></div><div class="menu-item-price">16,00 zł</div></div>
+      <div class="menu-item"><div><div class="menu-item-name">Frytki</div><div class="menu-item-desc">Złociste, chrupiące frytki</div></div><div class="menu-item-price">10,00 zł</div></div>
+    </div>
+  </div>
+
+  <div class="menu-category" id="tab-zestawy">
+    <div class="menu-grid">
+      <div class="menu-item"><div><div class="menu-item-name">BOX mięso + frytki + surówka</div><div class="menu-item-desc">Pełny zestaw w jednym pudełku</div></div><div class="menu-item-price">22,00 zł</div></div>
+      <div class="menu-item"><div><div class="menu-item-name">Zestaw obiadowy</div><div class="menu-item-desc">Mięso + frytki + surówka — pełny obiad</div></div><div class="menu-item-price">25,50 zł</div></div>
+    </div>
+  </div>
+
+  <div class="menu-category" id="tab-napoje">
+    <div class="menu-grid">
+      <div class="menu-item"><div><div class="menu-item-name">Kawa czarna</div></div><div class="menu-item-price">7,00 zł</div></div>
+      <div class="menu-item"><div><div class="menu-item-name">Kawa biała</div></div><div class="menu-item-price">7,50 zł</div></div>
+      <div class="menu-item"><div><div class="menu-item-name">Tymbark</div></div><div class="menu-item-price">4,00 zł</div></div>
+      <div class="menu-item"><div><div class="menu-item-name">Pepsi / Cola</div></div><div class="menu-item-price">5,00 zł</div></div>
+    </div>
+  </div>
+
+  <p class="menu-note reveal">Ceny mogą ulec zmianie. Zapytaj obsługę o aktualne promocje.</p>
+</section>
+
+<section id="info">
+  <div class="reveal">
+    <span class="section-label">Informacje</span>
+    <h2 class="section-title">Kiedy nas znajdziesz?</h2>
+  </div>
+  <div class="info-grid">
+    <div class="info-card reveal">
+      <div class="info-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+      <h3>Godziny otwarcia</h3>
+      <p>Pon – Sob: <strong>do 19:00</strong></p>
+      <span class="open-badge">● Teraz otwarte</span>
+    </div>
+    <div class="info-card reveal">
+      <div class="info-icon"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+      <h3>Adres</h3>
+      <p>Czerkaska 11a<br/>85-636 Bydgoszcz</p>
+    </div>
+    <div class="info-card reveal">
+      <div class="info-icon"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></div>
+      <h3>Facebook</h3>
+      <p><a href="https://www.facebook.com/TEzapiekankiTelody/" target="_blank">TEzapiekankiTelody</a></p>
+    </div>
+    <div class="info-card reveal">
+      <div class="info-icon"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+      <h3>Ceny</h3>
+      <p>Od <strong>13 zł</strong> do <strong>29,50 zł</strong></p>
+    </div>
+  </div>
+</section>
+
+<section id="opinie">
+  <div class="reveal">
+    <span class="section-label">Co mówią klienci</span>
+    <h2 class="section-title">Opinie</h2>
+    <div class="rating-big">
+      <span class="rating-num">3,6</span>
+      <div><div class="rating-stars">★★★★☆</div><div class="rating-count">na podstawie 59 opinii Google</div></div>
+    </div>
+  </div>
+  <div class="reviews-grid">
+    <div class="review-card reveal">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text">Najlepsza zapiekanka w Bydgoszczy! Ceny przystępne, porcje duże. Wracam tu regularnie od kilku lat.</p>
+      <div class="review-author">Michał K.</div>
+    </div>
+    <div class="review-card reveal">
+      <div class="review-stars">★★★★☆</div>
+      <p class="review-text">Szybka obsługa, smaczne jedzenie. Kebab maxi to solidna porcja za rozsądną cenę. Polecam każdemu!</p>
+      <div class="review-author">Ania W.</div>
+    </div>
+    <div class="review-card reveal">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text">Klasyczne miejsce, zawsze świeże. Fryto kebab to hit — polecam każdemu kto odwiedza Bydgoszcz.</p>
+      <div class="review-author">Tomek B.</div>
+    </div>
+  </div>
+</section>
+
+<section id="kontakt">
+  <div class="kontakt-inner">
+    <div class="kontakt-left reveal">
+      <span class="section-label">Znajdź nas</span>
+      <h2 class="section-title">Przyjedź<br/>do nas!</h2>
+      <p class="section-sub">Czekamy na Ciebie do 19:00. Zapiekanki świeże, obsługa szybka — wpadnij!</p>
+      <a href="https://maps.google.com/?q=Czerkaska+11a+Bydgoszcz" target="_blank" class="kontakt-btn">Otwórz w Mapach →</a>
+    </div>
+    <div class="reveal">
+      <div class="kontakt-item">
+        <div class="kontakt-item-icon"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+        <div><div class="kontakt-item-label">Adres</div><div class="kontakt-item-val">Czerkaska 11a, 85-636 Bydgoszcz</div></div>
+      </div>
+      <div class="kontakt-item">
+        <div class="kontakt-item-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <div><div class="kontakt-item-label">Godziny</div><div class="kontakt-item-val">Otwarte · zamknięcie 19:00</div></div>
+      </div>
+      <div class="kontakt-item">
+        <div class="kontakt-item-icon"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></div>
+        <div><div class="kontakt-item-label">Facebook</div><div class="kontakt-item-val"><a href="https://www.facebook.com/TEzapiekankiTelody/" target="_blank">TEzapiekankiTelody</a></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <a href="#" class="logo">Na Leśnym<span style="color:var(--accent)">.</span></a>
+  <p>© 2025 Na Leśnym · Czerkaska 11a, Bydgoszcz</p>
+  <a href="https://www.facebook.com/TEzapiekankiTelody/" target="_blank">Facebook</a>
+</footer>
+
+<script>
+  const nav = document.getElementById('mainNav');
+  window.addEventListener('scroll', () => nav.classList.toggle('scrolled', window.scrollY > 50));
+  function toggleMenu() { nav.classList.toggle('menu-open'); }
+  function showTab(id, btn) {
+    document.querySelectorAll('.menu-category').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    btn.classList.add('active');
+  }
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const siblings = e.target.parentElement.querySelectorAll('.reveal');
+        const idx = Array.from(siblings).indexOf(e.target);
+        setTimeout(() => e.target.classList.add('visible'), idx * 80);
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
